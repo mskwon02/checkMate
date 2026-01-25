@@ -13,7 +13,7 @@ import { SalesPage } from '@/pages/sales-page';
 import { SettingPage } from '@/pages/setting-page';
 import { WeatherPage } from '@/pages/weather-page';
 
-const routerObject: RouteObject = {
+const mainRouterObject: RouteObject = {
   Component: MainLayout,
   children: [
     { index: true, element: <Navigate to="dashboard" replace /> },
@@ -35,7 +35,7 @@ const routerObject: RouteObject = {
   ],
 };
 
-const router = createBrowserRouter([routerObject]);
+const router = createBrowserRouter([mainRouterObject]);
 
 export const PageRouter = () => {
   return <RouterProvider router={router} />;
