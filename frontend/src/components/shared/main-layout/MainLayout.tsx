@@ -8,7 +8,7 @@ import { Sidebar } from '../sidebar';
  */
 export const MainLayout = () => {
   return (
-    <div className="flex h-screen w-full">
+    <div className="flex h-full w-full shrink-0">
       <Sidebar />
 
       <main className="bg-special-dashboard-bg flex flex-1 flex-col items-center">

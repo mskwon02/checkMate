@@ -1,0 +1,1 @@
+export { WeatherPrecipitationWrapper } from './WeatherPrecipitationWrapper';
