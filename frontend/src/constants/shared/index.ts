@@ -21,3 +21,9 @@ export { API_BASE_URL } from './apiBaseUrl';
 
 export { EDIT_CARD_WRAPPER } from './edit-card-wrapper';
 export { BAR_CHART } from './bar-chart';
+export {
+  LINE_CHART,
+  PRIMARY_SERIES_MOCK,
+  SECONDARY_SERIES_MOCK,
+  WEEKLY_DATA,
+} from './line-chart';

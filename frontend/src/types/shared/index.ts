@@ -6,3 +6,8 @@ export type {
   BarChartData,
   BarChartSeries,
 } from './bar-chart/barChartData';
+export type {
+  LineChartDatum,
+  LineChartData,
+  LineChartSeries,
+} from './line-chart';
