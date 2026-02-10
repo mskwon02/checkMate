@@ -114,6 +114,8 @@ export const StackBar = ({
           height={barHeight}
           bgColor={item.color}
           radius={index === 0 ? Math.min(barHeight, width) / 3 : 0} // 맨 위 막대만 둥글게
+          activeTooltip={true}
+          tooltipContentText={`${item.percentage}%`}
         />,
       );
       acc.percentage += item.percentage;

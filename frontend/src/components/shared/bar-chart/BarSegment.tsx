@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 
+import { Tooltip, TooltipContent, TooltipTrigger } from '../shadcn-ui';
+
 interface UseDrawBarSegmentPathProps {
   x: number;
   y: number; // bottom y
@@ -54,6 +56,8 @@ interface BarSegmentProps {
   animationDurationMs?: number; // 애니메이션 지속 시간
 
   hasGradient?: boolean; // 그라데이션 줄지말지
+  activeTooltip?: boolean; // 툴팁 적용 여부
+  tooltipContentText?: string;
 }
 
 export const BarSegment = ({
@@ -66,6 +70,8 @@ export const BarSegment = ({
   hasAnimation = true,
   hasGradient = false,
   animationDurationMs = 500,
+  activeTooltip = false,
+  tooltipContentText,
 }: BarSegmentProps) => {
   // y 방향 크키 : 애니메이션용
   const [scaleY, setScaleY] = useState(hasAnimation ? 0 : 1);
@@ -115,7 +121,21 @@ export const BarSegment = ({
             : undefined,
         }}
       >
-        <path d={pathD} fill={fill} />
+        {activeTooltip ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <path d={pathD} fill={fill} />
+            </TooltipTrigger>
+            <TooltipContent
+              side="left"
+              className="bg-grey-800 transition-duration-200 px-250! text-gray-50 [&_svg]:invisible"
+            >
+              {tooltipContentText}
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          <path d={pathD} fill={fill} />
+        )}
       </g>
     </>
   );

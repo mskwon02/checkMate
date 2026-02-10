@@ -63,6 +63,10 @@ interface BarChartProps {
    * 막대 차트 설명 (desc 태그 내용: 스크린 리더 접근성 시 사용)
    */
   chartDescription?: string;
+  /**
+   * 각 막대 위에 레이블 표시 여부
+   */
+  hasBarLabel?: boolean;
 }
 
 export const BarChart = ({
@@ -74,10 +78,11 @@ export const BarChart = ({
   showYGuideLine = false,
   primarySeries,
   yGuideLineCount,
-  //activeTooltip = false,
-  //tooltipContent = (...args: string[]) => args.join(' '),
+  activeTooltip = false,
+  tooltipContent = (...args: string[]) => args.join(' '),
   chartTitle,
   chartDescription,
+  //hasBarLabel = true,
 }: BarChartProps) => {
   const { lineGradientId, backgroundGradientId, titleId, descId } =
     useLineChartId();
@@ -150,14 +155,20 @@ export const BarChart = ({
       )}
       {primaryCoordinate.map(([x, y], index) => {
         if (x !== undefined && y !== undefined) {
+          const tooltipContentText = tooltipContent(
+            `${primarySeries.data.mainY[index].amount}${primarySeries.data.mainY[index].unit}`,
+            `${primarySeries.data.subY[index]?.amount}${primarySeries.data.subY[index]?.unit}`,
+          );
           return (
             <BarSegment
               key={index}
-              // x={x}
-              // y={y}
+              x={x}
+              y={y}
               height={viewBoxHeight - XAXIS_Y_OFFSET - y}
               width={(viewBoxWidth / dataCount) * 0.5} // 막대 너비는 막대 간격의 50%
               radius={12}
+              activeTooltip={activeTooltip}
+              tooltipContentText={tooltipContentText}
             />
           );
         }

@@ -48,6 +48,7 @@ export const MenuPage = () => {
         showXGuideLine={true}
         hasXAxis={true}
         chartTitle="Menu Page Bar Chart"
+        activeTooltip={true}
         chartDescription="This is a bar chart showing weekly data on the menu page."
       />
       <svg width={500} height={200}>
