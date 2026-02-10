@@ -20,3 +20,4 @@ export {
   isSameYear,
 } from './calendar';
 export { formatNumber } from './formatNumber';
+export { getCoordinate, getXCoordinate } from './line-chart';
