@@ -1,6 +1,6 @@
 import { memo, type RefObject } from 'react';
 
-import { LINE_CHART } from '@/constants/shared';
+import { BAR_CHART } from '@/constants/shared';
 
 export interface XAxisProps {
   viewBoxWidth: number;
@@ -9,7 +9,7 @@ export interface XAxisProps {
 }
 export const XAxis = memo(
   ({ viewBoxWidth, viewBoxHeight, ref }: XAxisProps) => {
-    const { XAXIS_STROKE_WIDTH, XAXIS_Y_OFFSET, TICK_HEIGHT } = LINE_CHART;
+    const { XAXIS_STROKE_WIDTH, XAXIS_Y_OFFSET, TICK_HEIGHT } = BAR_CHART;
 
     const xAxisY = viewBoxHeight - XAXIS_Y_OFFSET;
     // x축 왼쪽 세로 선 -> x축 -> x축 오른쪽 세로선

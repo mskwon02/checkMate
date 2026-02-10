@@ -1,25 +1,25 @@
+import { BAR_CHART } from '@/constants/shared';
 import { useLineChart, useLineChartId } from '@/hooks/shared';
 import type { LineChartSeries } from '@/types/shared';
 
-import { Dots } from './Dots';
+import { BarSegment } from './BarSegment';
 import { GradientBackground } from './GradientBackground';
-import { Line } from './Line';
 import { LineChartGradient } from './LineChartGradient';
 import { XAxis } from './XAxis';
 import { XAxisLabel } from './XAxisLabel';
 import { XGuideLine } from './XGuideLine';
 import { YGuideLine } from './YGuideLine';
 
-/**
- * @description 꺾은선 차트 컴포넌트 (자세한 사용법은 스토리북 문서 참고)
+/**s
+ * @description 막대 차트 컴포넌트 (자세한 사용법은 스토리북 문서 참고)
  */
-interface LineChartProps {
+interface BarChartProps {
   /**
-   * 꺾은선 차트의 너비
+   * 막대 차트의 너비
    */
   viewBoxWidth: number;
   /**
-   * 꺾은선 차트의 높이
+   * 막대 차트의 높이
    */
   viewBoxHeight: number;
   /**
@@ -27,7 +27,7 @@ interface LineChartProps {
    */
   hasXAxis?: boolean;
   /**
-   * 꺾은선 차트의 그라데이션 표시 여부 (실시간 + 과거 데이터 표시 시 사용)
+   * 막대 차트의 그라데이션 표시 여부 (실시간 + 과거 데이터 표시 시 사용)
    */
   hasGradient?: boolean;
   /**
@@ -43,13 +43,10 @@ interface LineChartProps {
    */
   yGuideLineCount: number;
   /**
-   * 꺾은선 차트 첫 번쩨 데이터 (실시간 데이터 or 단일 데이터) - 차트의 색상은 primarySeries의 color 속성에 따라 자동으로 설정됨
+   * 막대 차트 첫 번쩨 데이터 (실시간 데이터 or 단일 데이터) - 차트의 색상은 primarySeries의 color 속성에 따라 자동으로 설정됨
    */
   primarySeries: LineChartSeries;
-  /**
-   * 꺾은선 차트 두 번쩨 데이터 (평균 데이터) - 차트의 색상은 secondarySeries의 color 속성에 따라 자동으로 설정됨
-   */
-  secondarySeries?: LineChartSeries;
+
   /**
    * 각 데이터의 툴팁 표시 여부
    */
@@ -59,16 +56,16 @@ interface LineChartProps {
    */
   tooltipContent?: (...args: string[]) => string;
   /**
-   * 꺾은선 차트 제목 (title 태그 내용: 스크린 리더 접근성 시 사용)
+   * 막대 차트 제목 (title 태그 내용: 스크린 리더 접근성 시 사용)
    */
   chartTitle?: string;
   /**
-   * 꺾은선 차트 설명 (desc 태그 내용: 스크린 리더 접근성 시 사용)
+   * 막대 차트 설명 (desc 태그 내용: 스크린 리더 접근성 시 사용)
    */
   chartDescription?: string;
 }
 
-export const LineChart = ({
+export const BarChart = ({
   viewBoxWidth,
   viewBoxHeight,
   hasXAxis = false,
@@ -76,13 +73,12 @@ export const LineChart = ({
   showXGuideLine = false,
   showYGuideLine = false,
   primarySeries,
-  secondarySeries,
   yGuideLineCount,
-  activeTooltip = false,
-  tooltipContent = (...args: string[]) => args.join(' '),
+  //activeTooltip = false,
+  //tooltipContent = (...args: string[]) => args.join(' '),
   chartTitle,
   chartDescription,
-}: LineChartProps) => {
+}: BarChartProps) => {
   const { lineGradientId, backgroundGradientId, titleId, descId } =
     useLineChartId();
   const {
@@ -92,14 +88,15 @@ export const LineChart = ({
     xCoordinate,
     lastXCoordinate,
     primaryCoordinate,
-    secondaryCoordinate,
     svgRef,
     xAxisRef,
   } = useLineChart({
     primarySeries,
-    secondarySeries,
     hasXAxis,
   });
+  const { XAXIS_Y_OFFSET } = BAR_CHART;
+  // 화면에 그려지는 바 그래프 개수 = x 좌표 개수
+  const dataCount = xCoordinate.length;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -151,7 +148,21 @@ export const LineChart = ({
           />
         </>
       )}
-      <Line
+      {primaryCoordinate.map(([x, y], index) => {
+        if (x !== undefined && y !== undefined) {
+          return (
+            <BarSegment
+              key={index}
+              // x={x}
+              // y={y}
+              height={viewBoxHeight - XAXIS_Y_OFFSET - y}
+              width={(viewBoxWidth / dataCount) * 0.5} // 막대 너비는 막대 간격의 50%
+              radius={12}
+            />
+          );
+        }
+      })}
+      {/* <Line
         coordinate={primaryCoordinate}
         color={primarySeries.color}
         hasGradient={hasGradient}
@@ -163,22 +174,7 @@ export const LineChart = ({
         tooltipContent={tooltipContent}
         coordinate={primaryCoordinate}
         color={primarySeries.color}
-      />
-      {secondarySeries && (
-        <>
-          <Line
-            coordinate={secondaryCoordinate}
-            color={secondarySeries.color}
-          />
-          <Dots
-            series={secondarySeries}
-            activeTooltip={activeTooltip}
-            tooltipContent={tooltipContent}
-            coordinate={secondaryCoordinate}
-            color={secondarySeries.color}
-          />
-        </>
-      )}
+      /> */}
     </svg>
   );
 };

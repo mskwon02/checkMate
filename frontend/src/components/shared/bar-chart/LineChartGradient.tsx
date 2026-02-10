@@ -1,4 +1,4 @@
-import { LINE_CHART } from '@/constants/shared';
+import { BAR_CHART } from '@/constants/shared';
 
 interface LineChartGradientProps {
   lineGradientId: string;
@@ -9,7 +9,7 @@ export const LineChartGradient = ({
   lineGradientId,
   backgroundGradientId,
 }: LineChartGradientProps) => {
-  const { GRADIENT_COLOR } = LINE_CHART;
+  const { GRADIENT_COLOR } = BAR_CHART;
 
   return (
     <defs>

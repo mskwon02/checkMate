@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { LINE_CHART } from '@/constants/shared';
+import { BAR_CHART } from '@/constants/shared';
 
 interface XGuideLineProps {
   xCoordinate: number[][];
@@ -14,7 +14,7 @@ export const XGuideLine = memo(
       return null;
     }
 
-    const { TICK_HEIGHT, GUIDE_LINE_STROKE_WIDTH } = LINE_CHART;
+    const { TICK_HEIGHT, GUIDE_LINE_STROKE_WIDTH } = BAR_CHART;
 
     const xGuideLinePathD = xCoordinate
       .map(([x]) => {

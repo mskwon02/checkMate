@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { LINE_CHART } from '@/constants/shared';
+import { BAR_CHART } from '@/constants/shared';
 
 interface YGuideLineProps {
   svgRect: DOMRect | null;
@@ -14,7 +14,7 @@ export const YGuideLine = memo(
       return null;
     }
 
-    const { GUIDE_LINE_STROKE_WIDTH } = LINE_CHART;
+    const { GUIDE_LINE_STROKE_WIDTH } = BAR_CHART;
 
     const intervalY = adjustedHeight / yGuideLineCount;
 

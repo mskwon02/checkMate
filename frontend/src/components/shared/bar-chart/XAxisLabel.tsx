@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { LINE_CHART } from '@/constants/shared';
+import { BAR_CHART } from '@/constants/shared';
 
 interface XAxisLabelProps {
   viewBoxHeight: number;
@@ -10,7 +10,7 @@ interface XAxisLabelProps {
 
 export const XAxisLabel = memo(
   ({ viewBoxHeight, xLabelList, xCoordinate }: XAxisLabelProps) => {
-    const { X_AXIS_LABEL_OFFSET } = LINE_CHART;
+    const { X_AXIS_LABEL_OFFSET } = BAR_CHART;
     return (
       <g className="flex justify-between">
         {xCoordinate.map(([x], index) => (
