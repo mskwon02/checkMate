@@ -14,3 +14,4 @@ export {
 } from './calendar';
 export { formatNumber } from './formatNumber';
 export { formatPriceWithComma } from './formatPriceWithComma';
+export { getCordinate } from './bar-chart';

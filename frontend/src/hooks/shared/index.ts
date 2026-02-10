@@ -8,3 +8,4 @@ export {
   useDateRangePickerSide,
 } from './date-range-picker';
 export { useEditCardWrapperMeasure } from './edit-card-wrapper';
+export { useBarChartId, useBarChart } from './bar-chart';

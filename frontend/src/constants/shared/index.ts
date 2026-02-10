@@ -20,3 +20,4 @@ export { ROUTE_PATHS } from './routePaths';
 export { API_BASE_URL } from './apiBaseUrl';
 
 export { EDIT_CARD_WRAPPER } from './edit-card-wrapper';
+export { BAR_CHART } from './bar-chart';
