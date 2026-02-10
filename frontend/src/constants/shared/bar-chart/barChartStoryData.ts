@@ -106,23 +106,5 @@ export const WEEKLY_DATA = {
       { amount: 22, unit: '건' },
       { amount: 14, unit: '건' },
     ],
-    subX: [
-      { amount: '1월 15일', unit: '' },
-      { amount: '1월 16일', unit: '' },
-      { amount: '1월 17일', unit: '' },
-      { amount: '1월 18일', unit: '' },
-      { amount: '1월 19일', unit: '' },
-      { amount: '1월 20일', unit: '' },
-      { amount: '오늘', unit: '' },
-    ],
-    subY: [
-      { amount: 52.4, unit: '만' },
-      { amount: 41.2, unit: '만' },
-      { amount: 72.3, unit: '만' },
-      { amount: 65.8, unit: '만' },
-      { amount: 88.1, unit: '만' },
-      { amount: 79.4, unit: '만' },
-      { amount: 48.9, unit: '만' },
-    ],
   },
 };

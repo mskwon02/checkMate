@@ -1,10 +1,9 @@
 import { BAR_CHART } from '@/constants/shared';
-import { useLineChart, useLineChartId } from '@/hooks/shared';
-import type { LineChartSeries } from '@/types/shared';
+import { useBarChart } from '@/hooks/shared/bar-chart/useBarChart';
+import { useBarChartId } from '@/hooks/shared/bar-chart/useBarChartId';
+import type { BarChartSeries } from '@/types/shared/bar-chart/barChart';
 
 import { BarSegment } from './BarSegment';
-import { GradientBackground } from './GradientBackground';
-import { LineChartGradient } from './LineChartGradient';
 import { XAxis } from './XAxis';
 import { XAxisLabel } from './XAxisLabel';
 import { XGuideLine } from './XGuideLine';
@@ -45,7 +44,7 @@ interface BarChartProps {
   /**
    * 막대 차트 첫 번쩨 데이터 (실시간 데이터 or 단일 데이터) - 차트의 색상은 primarySeries의 color 속성에 따라 자동으로 설정됨
    */
-  primarySeries: LineChartSeries;
+  barChartSeries: BarChartSeries;
 
   /**
    * 각 데이터의 툴팁 표시 여부
@@ -76,7 +75,7 @@ export const BarChart = ({
   hasGradient = false,
   showXGuideLine = false,
   showYGuideLine = false,
-  primarySeries,
+  barChartSeries,
   yGuideLineCount,
   activeTooltip = false,
   tooltipContent = (...args: string[]) => args.join(' '),
@@ -84,19 +83,18 @@ export const BarChart = ({
   chartDescription,
   //hasBarLabel = true,
 }: BarChartProps) => {
-  const { lineGradientId, backgroundGradientId, titleId, descId } =
-    useLineChartId();
+  const { titleId, descId } = useBarChartId();
   const {
     svgRect,
     adjustedHeight,
     xLabelList,
     xCoordinate,
-    lastXCoordinate,
+    //lastXCoordinate,
     primaryCoordinate,
     svgRef,
     xAxisRef,
-  } = useLineChart({
-    primarySeries,
+  } = useBarChart({
+    barChartSeries,
     hasXAxis,
   });
   const { XAXIS_Y_OFFSET } = BAR_CHART;
@@ -114,17 +112,7 @@ export const BarChart = ({
         <title id={titleId}>{chartTitle}</title>
         <desc id={descId}>{chartDescription}</desc>
       </g>
-      <LineChartGradient
-        lineGradientId={lineGradientId}
-        backgroundGradientId={backgroundGradientId}
-      />
-      {hasGradient && (
-        <GradientBackground
-          adjustedHeight={adjustedHeight}
-          lastXCoordinate={lastXCoordinate}
-          gradientId={backgroundGradientId}
-        />
-      )}
+
       {showYGuideLine && (
         <YGuideLine
           svgRect={svgRect}
@@ -156,19 +144,20 @@ export const BarChart = ({
       {primaryCoordinate.map(([x, y], index) => {
         if (x !== undefined && y !== undefined) {
           const tooltipContentText = tooltipContent(
-            `${primarySeries.data.mainY[index].amount}${primarySeries.data.mainY[index].unit}`,
-            `${primarySeries.data.subY[index]?.amount}${primarySeries.data.subY[index]?.unit}`,
+            `${barChartSeries.data.mainY[index].amount}${barChartSeries.data.mainY[index].unit}`,
           );
           return (
             <BarSegment
               key={index}
-              x={x}
-              y={y}
+              barMiddleX={x}
+              barTopY={y}
               height={viewBoxHeight - XAXIS_Y_OFFSET - y}
               width={(viewBoxWidth / dataCount) * 0.5} // 막대 너비는 막대 간격의 50%
               radius={12}
+              hasGradient={hasGradient}
               activeTooltip={activeTooltip}
               tooltipContentText={tooltipContentText}
+              bgColor={BAR_CHART.DEFAULT_BAR_COLOR}
             />
           );
         }

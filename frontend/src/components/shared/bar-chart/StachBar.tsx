@@ -1,58 +1,19 @@
-export const SALES_SOURCE = {
-  SALE_TYPE: {
-    // 홀, 배달, 포장
-    DINE_IN: '홀',
-    DELIVERY: '배달',
-    TAKEOUT: '포장',
-  },
-  ORDER_METHOD: {
-    POS: 'POS',
-    KIOSK: '키오스크',
-    DELIVERY_APP: '배달앱',
-  },
-  PAYMENT_METHOD: {
-    CARD: '카드',
-    CASH: '현금',
-    MOBILE: '간편결제',
-    ETC: '기타',
-  },
-} as const;
-
-// const SALES_SOURCE_COLORS = {
-//   [SALES_SOURCE.SALE_TYPE.DINE_IN]: 'var(--color-brand-500)',
-//   [SALES_SOURCE.SALE_TYPE.DELIVERY]: 'var(--color-grey-500)',
-//   [SALES_SOURCE.SALE_TYPE.TAKEOUT]: 'var(--color-brand-50)',
-//   [SALES_SOURCE.ORDER_METHOD.POS]: 'var(--color-brand-500)',
-//   [SALES_SOURCE.ORDER_METHOD.KIOSK]: 'var(--color-grey-500)',
-//   [SALES_SOURCE.ORDER_METHOD.DELIVERY_APP]: 'var(--color-brand-50)',
-//   [SALES_SOURCE.PAYMENT_METHOD.CARD]: 'var(--color-brand-500)',
-//   [SALES_SOURCE.PAYMENT_METHOD.CASH]: 'var(--color-grey-500)',
-//   [SALES_SOURCE.PAYMENT_METHOD.MOBILE]: 'var(--color-brand-200)',
-//   [SALES_SOURCE.PAYMENT_METHOD.ETC]: 'var(--color-brand-50)',
-// };
-interface DoughnutChartItem {
-  value: number;
-  label: string;
-  color?: string;
-}
-interface DoughtnutChartItemWithPercentage {
-  percentage: number;
-  label: string;
-  color?: string;
-}
-
 const computeChartDataWithPercentage = (
-  chartData: DoughnutChartItem[],
-): DoughtnutChartItemWithPercentage[] => {
+  chartData: StackBarItem[],
+): StackBarItemWithPercentage[] => {
   const totalValue = chartData.reduce((sum, item) => sum + item.value, 0);
+
   if (totalValue === 0) {
     return chartData.map((item) => ({
+      value: item.value,
       label: item.label,
       percentage: 0,
       color: item.color,
     }));
   }
+
   const mappedData = chartData.map((item) => ({
+    value: item.value,
     label: item.label,
     color: item.color,
     percentage: Math.round((item.value / totalValue) * 100),
@@ -63,6 +24,7 @@ const computeChartDataWithPercentage = (
     (sum, item) => sum + item.percentage,
     0,
   );
+
   if (sumPercentage < 100) {
     const difference = 100 - sumPercentage;
     for (let i = 0; i < difference; i++) {
@@ -76,25 +38,39 @@ const computeChartDataWithPercentage = (
       }
     }
   }
+
   return mappedData;
 };
 import type { ReactElement } from 'react';
 
+import { useBarSegmentAnimation } from '@/hooks/shared/bar-chart';
+import type {
+  StackBarItem,
+  StackBarItemWithPercentage,
+} from '@/types/shared/bar-chart';
+
 import { BarSegment } from './BarSegment';
+
+interface StackBarProps {
+  stackBarData: StackBarItem[];
+  stackBarMiddleX: number;
+  stackBarTopY: number;
+  width: number;
+  height: number;
+  hasAnimation?: boolean;
+}
 
 export const StackBar = ({
   stackBarData,
-  x,
-  y,
+  stackBarMiddleX,
+  stackBarTopY,
   width,
   height,
-}: {
-  stackBarData: DoughnutChartItem[];
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}) => {
+  hasAnimation = true,
+}: StackBarProps) => {
+  // y 크키 : 아래서 위로 차오르는 애니메이션용
+  const { scaleY } = useBarSegmentAnimation(hasAnimation, height);
+
   const chartDataWithPercentage = computeChartDataWithPercentage(stackBarData);
 
   const stackBars = chartDataWithPercentage.reduce<{
@@ -102,20 +78,22 @@ export const StackBar = ({
     bars: ReactElement[];
   }>(
     (acc, item, index) => {
-      const barY = y + (acc.percentage / 100) * height;
+      const barY = stackBarTopY + (acc.percentage / 100) * height;
       const barHeight = (item.percentage / 100) * height;
 
       acc.bars.push(
         <BarSegment
           key={index}
-          x={x}
-          y={barY}
+          barMiddleX={stackBarMiddleX}
+          barTopY={barY}
           width={width}
           height={barHeight}
           bgColor={item.color}
+          hasAnimation={false}
+          hasGradient={false}
           radius={index === 0 ? Math.min(barHeight, width) / 3 : 0} // 맨 위 막대만 둥글게
           activeTooltip={true}
-          tooltipContentText={`${item.percentage}%`}
+          tooltipContentText={`${item.label}, ${item.value}건 (${item.percentage}%)`}
         />,
       );
       acc.percentage += item.percentage;
@@ -124,5 +102,15 @@ export const StackBar = ({
     { percentage: 0, bars: [] },
   );
 
-  return <g>{stackBars.bars}</g>;
+  return (
+    <g
+      style={{
+        transformOrigin: `${stackBarMiddleX}px ${stackBarTopY + height}px`, // transform 기준점
+        transform: `scaleY(${scaleY})`,
+        transition: hasAnimation ? `transform 500ms ease-out` : undefined,
+      }}
+    >
+      {stackBars.bars}
+    </g>
+  );
 };

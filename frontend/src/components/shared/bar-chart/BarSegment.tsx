@@ -1,59 +1,20 @@
-import { useEffect, useId, useState } from 'react';
+import { useId } from 'react';
+
+import {
+  useBarSegmentAnimation,
+  useDrawBarSegmentPath,
+} from '@/hooks/shared/bar-chart';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '../shadcn-ui';
 
-interface UseDrawBarSegmentPathProps {
-  x: number;
-  y: number; // bottom y
-  width: number;
-  height: number; // upward height
-  radius?: number;
-}
-
-const useDrawBarSegmentPath = ({
-  x, // 바의 상단 정중앙 x 좌표
-  y, // 바의 하단 정중앙 y 좌표
-  width,
-  height,
-  radius,
-}: UseDrawBarSegmentPathProps) => {
-  // bar의 바닥 y 좌표
-  const bottomY = y + height;
-  const leftX = x - width / 2;
-  const rightX = x + width / 2;
-
-  const pathD = radius
-    ? `
-      M ${x} ${y}
-      H ${leftX + radius}
-      Q ${leftX} ${y} ${leftX} ${y + radius}
-      V ${bottomY}
-      H ${rightX}
-      V ${y + radius}
-      Q ${rightX} ${y} ${rightX - radius} ${y}
-      Z
-    `
-    : `
-      M ${x} ${y}
-      H ${leftX}
-      V ${bottomY}
-      H ${rightX}
-      V ${y}
-      Z
-    `;
-
-  return { pathD };
-};
-
 interface BarSegmentProps {
   bgColor?: string;
-  x?: number; // 바 하단 정중앙 x 좌표
-  y?: number; // 바 하단 정중앙 y 좌표
+  barMiddleX: number; // 바 하단 정중앙 x 좌표
+  barTopY: number; // 바 하단 정중앙 y 좌표
   width?: number;
   height?: number; // 바 높이
   radius?: number; // top rounded 줄지 말지
   hasAnimation?: boolean; // 애니메이션 줄지 말지
-  animationDurationMs?: number; // 애니메이션 지속 시간
 
   hasGradient?: boolean; // 그라데이션 줄지말지
   activeTooltip?: boolean; // 툴팁 적용 여부
@@ -62,42 +23,28 @@ interface BarSegmentProps {
 
 export const BarSegment = ({
   bgColor = 'red',
-  x = 0,
-  y = 0,
+  barMiddleX = 0,
+  barTopY = 0,
   width = 30,
   height = 200,
   radius = 0,
   hasAnimation = true,
-  hasGradient = false,
-  animationDurationMs = 500,
+  hasGradient = true,
   activeTooltip = false,
   tooltipContentText,
 }: BarSegmentProps) => {
-  // y 방향 크키 : 애니메이션용
-  const [scaleY, setScaleY] = useState(hasAnimation ? 0 : 1);
-
-  useEffect(() => {
-    if (!hasAnimation) {
-      return;
-    }
-
-    // 다음 프레임 직전에 실행될 동작 예약 (y방향 크기를 1로 변경)
-    const raf = requestAnimationFrame(() => {
-      //console.log('hasAnimation bar segment');
-      setScaleY(1);
-    });
-    return () => cancelAnimationFrame(raf); // 컴포넌트 언마운트 시 raf 삭제
-  }, [hasAnimation, height]); // height 바뀌면 다시 애니메이션 족용되도록
-
-  const gradientId = useId();
-
+  // y 크키 : 아래서 위로 차오르는 애니메이션용
+  const { scaleY } = useBarSegmentAnimation(hasAnimation, height);
+  // bar segment의 path
   const { pathD } = useDrawBarSegmentPath({
-    x,
-    y,
+    barMiddleX,
+    barTopY,
     width,
     height,
     radius,
   });
+
+  const gradientId = useId();
 
   const fill = hasGradient && gradientId ? `url(#${gradientId})` : bgColor;
 
@@ -114,11 +61,9 @@ export const BarSegment = ({
       )}
       <g
         style={{
-          transformOrigin: `${x}px ${y + height}px`, // transform 기준점
+          transformOrigin: `${barMiddleX}px ${barTopY + height}px`, // transform 기준점
           transform: `scaleY(${scaleY})`,
-          transition: hasAnimation
-            ? `transform ${animationDurationMs}ms ease-out`
-            : undefined,
+          transition: hasAnimation ? `transform 500ms ease-out` : undefined,
         }}
       >
         {activeTooltip ? (

@@ -1,6 +1,26 @@
 import { BarChart } from '@/components/shared/bar-chart';
-import { SALES_SOURCE, StackBar } from '@/components/shared/bar-chart/StachBar';
+import { StackBar } from '@/components/shared/bar-chart/StachBar';
 import { WEEKLY_DATA } from '@/constants/shared';
+
+export const SALES_SOURCE = {
+  SALE_TYPE: {
+    // 홀, 배달, 포장
+    DINE_IN: '홀',
+    DELIVERY: '배달',
+    TAKEOUT: '포장',
+  },
+  ORDER_METHOD: {
+    POS: 'POS',
+    KIOSK: '키오스크',
+    DELIVERY_APP: '배달앱',
+  },
+  PAYMENT_METHOD: {
+    CARD: '카드',
+    CASH: '현금',
+    MOBILE: '간편결제',
+    ETC: '기타',
+  },
+} as const;
 
 const SALES_SOURCE_COLORS = {
   [SALES_SOURCE.SALE_TYPE.DINE_IN]: 'var(--color-brand-500)',
@@ -44,7 +64,7 @@ export const MenuPage = () => {
         viewBoxWidth={1060}
         viewBoxHeight={500}
         yGuideLineCount={5}
-        primarySeries={WEEKLY_DATA}
+        barChartSeries={WEEKLY_DATA}
         showXGuideLine={true}
         hasXAxis={true}
         chartTitle="Menu Page Bar Chart"
@@ -54,8 +74,8 @@ export const MenuPage = () => {
       <svg width={500} height={200}>
         <StackBar
           stackBarData={BASE_SEGMENTS}
-          x={50}
-          y={20}
+          stackBarMiddleX={50}
+          stackBarTopY={20}
           width={50}
           height={50}
         />
