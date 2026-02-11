@@ -65,6 +65,7 @@ export const MenuPage = () => {
         viewBoxHeight={500}
         yGuideLineCount={5}
         barChartSeries={WEEKLY_DATA}
+        hasGradient={true}
         showXGuideLine={true}
         hasXAxis={true}
         chartTitle="Menu Page Bar Chart"
