@@ -3,6 +3,7 @@ import { useBarChart } from '@/hooks/shared/bar-chart/useBarChart';
 import { useBarChartId } from '@/hooks/shared/bar-chart/useBarChartId';
 import type { BarChartSeries } from '@/types/shared/bar-chart/barChart';
 
+import { BarLabel } from './BarLabel';
 import { BarSegment } from './BarSegment';
 import { XAxis } from './XAxis';
 import { XAxisLabel } from './XAxisLabel';
@@ -81,7 +82,7 @@ export const BarChart = ({
   tooltipContent = (...args: string[]) => args.join(' '),
   chartTitle,
   chartDescription,
-  //hasBarLabel = true,
+  hasBarLabel = true,
 }: BarChartProps) => {
   const { titleId, descId } = useBarChartId();
   const {
@@ -142,23 +143,36 @@ export const BarChart = ({
         </>
       )}
       {primaryCoordinate.map(([x, y], index) => {
-        if (x !== undefined && y !== undefined) {
+        if (x !== null && y !== null) {
           const tooltipContentText = tooltipContent(
-            `${barChartSeries.data.mainY[index].amount}${barChartSeries.data.mainY[index].unit}`,
+            `${barChartSeries.data.mainY[index].amount}`,
+            `${barChartSeries.data.mainY[index].unit}`,
           );
+          const barHeight = hasXAxis
+            ? viewBoxHeight - XAXIS_Y_OFFSET - y // x축이 있을 때 바 높이는 y좌표 ~ x 축까지 거리
+            : viewBoxHeight - y; // x축이 없을 떄  바 높이는 y좌표 ~ svg 최하단 까지 거리
+          const barWidth = (viewBoxWidth / dataCount) * 0.5;
           return (
-            <BarSegment
-              key={index}
-              barMiddleX={x}
-              barTopY={y}
-              height={viewBoxHeight - XAXIS_Y_OFFSET - y}
-              width={(viewBoxWidth / dataCount) * 0.5} // 막대 너비는 막대 간격의 50%
-              radius={12}
-              hasGradient={hasGradient}
-              activeTooltip={activeTooltip}
-              tooltipContentText={tooltipContentText}
-              bgColor={BAR_CHART.DEFAULT_BAR_COLOR}
-            />
+            <>
+              {hasBarLabel && (
+                <BarLabel
+                  x={x}
+                  y={y}
+                  label={`${barChartSeries.data.mainY[index].amount} ${barChartSeries.data.mainY[index].unit}`}
+                  textColor={BAR_CHART.DEFAULT_BAR_COLOR}
+                />
+              )}
+              <BarSegment
+                key={index}
+                barMiddleX={x}
+                barTopY={y}
+                height={barHeight}
+                width={barWidth} // 막대 너비는 막대 간격의 50%
+                hasGradient={hasGradient}
+                activeTooltip={activeTooltip}
+                tooltipContentText={tooltipContentText}
+              />
+            </>
           );
         }
       })}

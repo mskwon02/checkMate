@@ -63,9 +63,9 @@ export const SECONDARY_SERIES_MOCK = {
       { amount: 53, unit: '건' },
       { amount: 49, unit: '건' },
       { amount: 43, unit: '건' },
-      { amount: 39, unit: '건' },
-      { amount: 25, unit: '건' },
-      { amount: 12, unit: '건' },
+      { amount: 1, unit: '건' },
+      { amount: null, unit: '건' },
+      { amount: null, unit: '건' },
     ],
     subX: TIME_DATA,
     subY: [

@@ -1,0 +1,229 @@
+import { useState } from 'react';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import {
+  PRIMARY_SERIES_MOCK,
+  SECONDARY_SERIES_MOCK,
+  //SECONDARY_SERIES_MOCK,
+  WEEKLY_DATA,
+} from '@/constants/shared';
+
+import { Button, TooltipProvider } from '../shadcn-ui';
+
+import { BarChart } from './BarChart';
+
+const meta = {
+  title: 'components/shared/line-chart/BarChart',
+  component: BarChart,
+  tags: ['autodocs'],
+  parameters: {
+    layout: 'centered',
+  },
+  argTypes: {
+    viewBoxWidth: { control: 'number' },
+    viewBoxHeight: { control: 'number' },
+    hasXAxis: { control: 'boolean' },
+    hasGradient: {
+      control: 'boolean',
+    },
+    showXGuideLine: {
+      control: 'boolean',
+    },
+    showYGuideLine: {
+      control: 'boolean',
+    },
+    yGuideLineCount: {
+      control: 'number',
+    },
+    barChartSeries: {
+      control: 'object',
+    },
+    // secondarySeries: {
+    //   control: 'object',
+    // },
+    activeTooltip: {
+      control: 'boolean',
+    },
+    tooltipContent: {
+      disable: true,
+    },
+    chartTitle: {
+      control: 'text',
+    },
+    chartDescription: {
+      control: 'text',
+    },
+  },
+} satisfies Meta<typeof BarChart>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  args: {
+    viewBoxWidth: 1000,
+    viewBoxHeight: 156,
+    hasXAxis: true,
+    hasGradient: true,
+    showXGuideLine: true,
+    showYGuideLine: true,
+    yGuideLineCount: 4,
+    barChartSeries: WEEKLY_DATA,
+    activeTooltip: true,
+    tooltipContent: (mainY, subY) => `${mainY} (${subY})`,
+    chartTitle: '일별 매출 꺾은선 차트',
+    chartDescription: '일별 매출 꺾은선 차트 설명',
+  },
+  render: (args) => (
+    <TooltipProvider>
+      <div
+        style={{
+          width: `${args.viewBoxWidth}px`,
+          height: `${args.viewBoxHeight}px`,
+        }}
+      >
+        <BarChart {...args} />
+      </div>
+    </TooltipProvider>
+  ),
+};
+
+const RealtimeBarChart = (args: Story['args']) => {
+  const [barChartSeries, setBarChartSeries] = useState(args.barChartSeries);
+
+  const handleUpdateCurrentBarChartSeries = () => {
+    let currentIndex =
+      barChartSeries.data.mainY.filter((datum) => datum.amount !== null)
+        .length - 1;
+
+    if (currentIndex < 0) {
+      currentIndex = 0;
+    }
+
+    setBarChartSeries((prev) => {
+      const newMainY = [...prev.data.mainY];
+      //const newSubY = [...prev.data.subY];
+      const currentAmount = newMainY[currentIndex].amount ?? 0;
+      //const currentSubY = newSubY[currentIndex]?.amount ?? 0;
+
+      newMainY[currentIndex] = {
+        ...newMainY[currentIndex],
+        amount: +currentAmount + Math.floor(Math.random() * 10),
+        unit: '건',
+      };
+
+      // newSubY[currentIndex] = {
+      //   ...newSubY[currentIndex],
+      //   amount: +currentSubY + Math.floor(Math.random() * 10),
+      //   unit: '만',
+      // };
+
+      return {
+        ...prev,
+        data: {
+          ...prev.data,
+          mainY: newMainY,
+          //subY: newSubY,
+        },
+      };
+    });
+  };
+
+  const handleUpdateNextBarChartSeries = () => {
+    const nextIndex = barChartSeries.data.mainY.filter(
+      (datum) => datum.amount !== null,
+    ).length;
+
+    // if (nextIndex === barChartSeries.data.mainY.length) {
+    //   return;
+    // }
+
+    setBarChartSeries((prev) => ({
+      ...prev,
+      data: {
+        ...prev.data,
+        mainX: [
+          ...prev.data.mainX.slice(0, nextIndex),
+          { amount: `${nextIndex * 2}:00`, unit: '' },
+          ...prev.data.mainX.slice(nextIndex + 1),
+        ],
+        mainY: [
+          ...prev.data.mainY.slice(0, nextIndex),
+          { amount: 0, unit: '건' },
+          ...prev.data.mainY.slice(nextIndex + 1),
+        ],
+        // subY: [
+        //   ...prev.data.subY.slice(0, nextIndex),
+        //   { amount: 0, unit: '만' },
+        //   ...prev.data.subY.slice(nextIndex + 1),
+        // ],
+      },
+    }));
+  };
+
+  const handleReset = () => {
+    setBarChartSeries(PRIMARY_SERIES_MOCK);
+  };
+
+  return (
+    <TooltipProvider>
+      <div className="flex flex-col gap-5">
+        <div
+          style={{
+            width: `${args.viewBoxWidth}px`,
+            height: `${args.viewBoxHeight}px`,
+          }}
+        >
+          <BarChart
+            {...args}
+            barChartSeries={barChartSeries}
+            //secondarySeries={secondarySeries}
+          />
+        </div>
+        <Button
+          onClick={handleUpdateCurrentBarChartSeries}
+          variant="outline"
+          size="sm"
+          className="w-fit"
+        >
+          실시간 업데이트
+        </Button>
+        <Button
+          onClick={handleUpdateNextBarChartSeries}
+          variant="outline"
+          size="sm"
+          className="w-fit"
+        >
+          다음 시간대 업데이트
+        </Button>
+        <Button
+          onClick={handleReset}
+          variant="outline"
+          size="sm"
+          className="w-fit"
+        >
+          초기화
+        </Button>
+      </div>
+    </TooltipProvider>
+  );
+};
+
+export const Realtime: Story = {
+  args: {
+    viewBoxWidth: 1020,
+    viewBoxHeight: 156,
+    hasXAxis: true,
+    hasGradient: true,
+    showXGuideLine: true,
+    showYGuideLine: true,
+    barChartSeries: SECONDARY_SERIES_MOCK,
+    //secondarySeries: SECONDARY_SERIES_MOCK,
+    activeTooltip: true,
+    tooltipContent: (mainY, subY) => `${mainY} (${subY})`,
+    yGuideLineCount: 4,
+  },
+  render: (args) => <RealtimeBarChart {...args} />,
+};

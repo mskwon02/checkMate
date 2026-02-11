@@ -1,16 +1,13 @@
-import { useId } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 
-import {
-  useBarSegmentAnimation,
-  useDrawBarSegmentPath,
-} from '@/hooks/shared/bar-chart';
+import { BAR_CHART } from '@/constants/shared';
+import { useDrawBarSegmentPath } from '@/hooks/shared/bar-chart';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '../shadcn-ui';
 
 interface BarSegmentProps {
-  bgColor?: string;
-  barMiddleX: number; // 바 하단 정중앙 x 좌표
-  barTopY: number; // 바 하단 정중앙 y 좌표
+  barMiddleX: number; // 바 정중앙 x 좌표
+  barTopY: number; // 바 상단 y 좌표
   width?: number;
   height?: number; // 바 높이
   radius?: number; // top rounded 줄지 말지
@@ -18,24 +15,25 @@ interface BarSegmentProps {
 
   hasGradient?: boolean; // 그라데이션 줄지말지
   activeTooltip?: boolean; // 툴팁 적용 여부
-  tooltipContentText?: string;
+  tooltipContentText?: string; //
+  bgColor?: string;
 }
 
 export const BarSegment = ({
-  bgColor = 'red',
-  barMiddleX = 0,
-  barTopY = 0,
+  barMiddleX,
+  barTopY,
   width = 30,
   height = 200,
-  radius = 0,
+  radius = Math.min(height, width, 4),
   hasAnimation = true,
   hasGradient = true,
   activeTooltip = false,
   tooltipContentText,
+  bgColor = BAR_CHART.DEFAULT_BAR_COLOR,
 }: BarSegmentProps) => {
-  // y 크키 : 아래서 위로 차오르는 애니메이션용
-  const { scaleY } = useBarSegmentAnimation(hasAnimation, height);
-  // bar segment의 path
+  const pathRef = useRef<SVGPathElement>(null);
+  const barRef = useRef<SVGGElement>(null); // g 태그 조작을 위한 ref
+
   const { pathD } = useDrawBarSegmentPath({
     barMiddleX,
     barTopY,
@@ -43,10 +41,37 @@ export const BarSegment = ({
     height,
     radius,
   });
-
   const gradientId = useId();
-
   const fill = hasGradient && gradientId ? `url(#${gradientId})` : bgColor;
+
+  // 마운트 시 등장 애니메이션: 아래에서 위로 올라오기(scaley 0 -> 1)
+  // paint 되기 전에 실행(scaleY 0 설정)되어야 하므로 useEffect 가 아닌 useLayoutEffect 사용
+  useLayoutEffect(() => {
+    if (!barRef.current || !hasAnimation) {
+      return;
+    }
+
+    // 막대그래프의 초기 y 높이 0으로 설정 -> 안보이게
+    barRef.current.style.transform = 'scaleY(0)';
+
+    // 다음 프레임에서 높이를 1로 변경
+    const raf = requestAnimationFrame(() => {
+      if (barRef.current) {
+        barRef.current.style.transition = `transform ${BAR_CHART.ANIMATION_DURATION_MS}ms ease-out`;
+        barRef.current.style.transform = 'scaleY(1)';
+      }
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, []); // -> 처음 마운트 될 때만 실행
+
+  // path 애니메이션: d 속성 변경 시 애니메이션 적용
+  useEffect(() => {
+    if (!pathRef.current || !hasAnimation) {
+      return;
+    }
+    pathRef.current.style.transition = `d ${BAR_CHART.ANIMATION_DURATION_MS}ms ease-in-out, fill ${BAR_CHART.ANIMATION_DURATION_MS}ms`;
+  }, [hasAnimation]);
 
   return (
     <>
@@ -60,16 +85,15 @@ export const BarSegment = ({
         </defs>
       )}
       <g
+        ref={barRef}
         style={{
-          transformOrigin: `${barMiddleX}px ${barTopY + height}px`, // transform 기준점
-          transform: `scaleY(${scaleY})`,
-          transition: hasAnimation ? `transform 500ms ease-out` : undefined,
+          transformOrigin: `${barMiddleX}px ${barTopY + height}px`,
         }}
       >
         {activeTooltip ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <path d={pathD} fill={fill} />
+              <path ref={pathRef} d={pathD} fill={fill} />
             </TooltipTrigger>
             <TooltipContent
               side="left"
@@ -79,7 +103,7 @@ export const BarSegment = ({
             </TooltipContent>
           </Tooltip>
         ) : (
-          <path d={pathD} fill={fill} />
+          <path ref={pathRef} d={pathD} fill={fill} />
         )}
       </g>
     </>
