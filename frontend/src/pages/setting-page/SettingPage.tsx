@@ -7,9 +7,9 @@ import { DefaultCardFetchBoundary } from '@/components/shared/default-card-fetch
 export const SettingPage = () => {
   return (
     <div className="mt-20 flex flex-col gap-8 pb-29.5">
-      <DashBoardMenuRankingCard />
-      <DashboardIngredientRankingCard />
-      <DashboardMenuOrderCount />
+      <DashBoardMenuRankingCard cardCode="MNU_01_01" />
+      <DashboardIngredientRankingCard cardCode="MNU_04_01" />
+      <DashboardMenuOrderCount cardCode="MNU_03_01" />
       <span className="title-large-semibold text-grey-900">환경설정</span>
       {/* 내 매장 정보 섹션 */}
       <DefaultCardFetchBoundary cardWidth={1040} cardHeight={516}>
