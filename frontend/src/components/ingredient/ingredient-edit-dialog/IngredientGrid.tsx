@@ -40,7 +40,7 @@ export const IngredientGrid = ({
           메뉴 제조에 필요한 식재료를 등록해주세요
         </div>
       ) : (
-        <div className="body-medium-semibold! auto-rows-10.5 grid grid-cols-2 gap-x-12 gap-y-6">
+        <div className="body-medium-semibold! auto-rows-10.5 grid grid-cols-2 gap-x-12 gap-y-3">
           {fields.map((field, index) => (
             <div key={field.id} className="flex h-full items-center gap-2.5">
               <IngredientMenuInput
@@ -65,7 +65,7 @@ export const IngredientGrid = ({
               />
 
               <Button
-                className="text-grey-600 size-6 p-0!"
+                className="text-grey-600 size-6 p-0! pb-3!"
                 type="button"
                 onClick={() => {
                   onClickDeleteIngredient(index);

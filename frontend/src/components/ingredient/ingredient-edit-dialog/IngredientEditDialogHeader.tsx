@@ -20,7 +20,7 @@ export const IngredientEditDialogHeader = ({
   isSubmitting,
 }: IngredientEditDialogHeaderProps) => {
   const {
-    formState: { isDirty },
+    formState: { isDirty, isValid },
   } = useFormContext<IngredientFormValues>();
 
   return (
@@ -38,7 +38,7 @@ export const IngredientEditDialogHeader = ({
           message="취소"
         />
         <ButtonGroup.Positive
-          disabled={!isDirty || isSubmitting} // 폼이 수정되지 않았거나 제출이 진행 중일 때는 저장 버튼 비활성화
+          disabled={!isDirty || isSubmitting || !isValid} // 폼이 수정되지 않았거나 제출이 진행 중일 때는 저장 버튼 비활성화
           message="저장"
         />
       </ButtonGroup>

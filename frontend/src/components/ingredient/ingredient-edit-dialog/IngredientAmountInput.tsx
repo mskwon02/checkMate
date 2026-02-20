@@ -6,7 +6,6 @@ import type {
 
 import { Input } from '@/components/shared/shadcn-ui';
 import type { IngredientFormValues } from '@/types/ingredient';
-import { checkValidation } from '@/utils/ingredient';
 import { cn } from '@/utils/shared';
 
 interface IngredientAmountInputProps {
@@ -21,45 +20,34 @@ export const IngredientAmountInput = ({
   index,
   register,
   formErrors,
-  isIngredientRowEmpty,
-  setValue,
 }: IngredientAmountInputProps) => {
-  // 용량 입력값 변경 핸들러
-  const handleAmountInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // 입력제한(5글자)있음 -> 너무 길면 입력 아예 안되도록
-    const lengthLimit = 5;
-    const slicedString = e.currentTarget.value.slice(0, lengthLimit);
-
-    // dom에 반영
-    e.currentTarget.value = slicedString;
-    //  RHF에게 변경 사항 알림
-    setValue(`ingredients.${index}.quantity`, slicedString, {
-      shouldDirty: true, // 변경된 값이 원래 값과 다르면 form이 dirty 상태가 되도록
-    });
-  };
   return (
-    <Input
-      autoComplete="off"
-      type="number"
-      {...register(`ingredients.${index}.quantity`, {
-        validate: (currentFieldValue) => {
-          return checkValidation({
-            isIngredientRowEmpty,
-            index,
-            currentFieldValue,
-          });
-        },
-      })}
-      onChange={(e) => {
-        handleAmountInputChange(e);
-      }}
-      placeholder="용량"
-      className={cn(
-        formErrors.ingredients?.[index]?.quantity
-          ? 'border-others-negative'
-          : 'border-transparent',
-        'no-spinner bg-grey-200 rounded-200 placeholder:text-grey-400 h-10.5 w-20 border p-250 text-center',
-      )}
-    />
+    <div className="flex flex-col items-center gap-0.5">
+      <Input
+        autoComplete="off"
+        //type="number"
+        {...register(`ingredients.${index}.quantity`, {
+          pattern: {
+            value: /^[0-9]+$/,
+            message: '숫자만 입력 가능',
+          },
+          maxLength: { value: 5, message: '최대 5글자' },
+        })}
+        placeholder="용량"
+        className={cn(
+          formErrors.ingredients?.[index]?.quantity
+            ? 'border-others-negative'
+            : 'border-transparent',
+          'no-spinner bg-grey-200 rounded-200 placeholder:text-grey-400 h-10.5 w-20 border p-250 text-center',
+        )}
+      />
+      <div className="h-3 text-red-500">
+        {formErrors.ingredients?.[index]?.quantity ? (
+          <span className="caption-large-medium">
+            {formErrors.ingredients?.[index]?.quantity?.message ?? ''}
+          </span>
+        ) : null}
+      </div>
+    </div>
   );
 };
