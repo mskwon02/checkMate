@@ -5,3 +5,4 @@ export type {
 } from './postIngredientRegisterDto';
 export { type PutIngredientRegisterRequestDto } from './putIngredientRegisterDto';
 export { type GetCategoryMenusResponseDto } from './getCategoryMenusDto';
+export { type GetIngredientsByKeywordResponseDto } from './getIngredientsByKeywordDto';

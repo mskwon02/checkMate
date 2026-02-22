@@ -4,6 +4,7 @@ export type {
   PostIngredientRegisterRequestDto,
   PutIngredientRegisterRequestDto,
   IngredientRegisterRequestDto,
+  GetIngredientsByKeywordResponseDto,
 } from './dto';
 export type { MenuInfo, CategoryMenu } from './MenuInfo';
 export type {
