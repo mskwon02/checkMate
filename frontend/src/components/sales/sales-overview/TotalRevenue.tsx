@@ -1,3 +1,5 @@
+import { BlurredLoadingOverlay } from '@/components/shared';
+import { LoadingFallback } from '@/components/shared/fetch-boundary/LoadingFallback';
 import { ONE_HUNDRED_MILLION } from '@/constants/shared';
 import { useTotalSales } from '@/hooks/sales';
 import { formatNumber, formatNumberInTenThousands } from '@/utils/shared';
@@ -8,14 +10,17 @@ import { OrderCountLabel } from './shared';
 export const TotalRevenue = () => {
   const { periodType, startDate, endDate } = usePeriodTypeContext();
 
-  const { grossAmount, orderCount } = useTotalSales({
+  const { isLoading, isFetching, grossAmount, orderCount } = useTotalSales({
     periodType,
     startDate,
     endDate,
   });
+  if (isLoading) {
+    return <LoadingFallback className="h-25 w-103" />;
+  }
 
   return (
-    <article className="card flex h-25 w-103 items-center justify-between gap-4 p-7">
+    <article className="card relative flex h-25 w-103 items-center justify-between gap-4 p-7">
       <div className="flex items-center gap-2">
         <h3 className="shrink-0">총매출</h3>
         <OrderCountLabel orderCount={orderCount} />
@@ -29,6 +34,7 @@ export const TotalRevenue = () => {
         </strong>
         <p className="title-medium-semibold text-grey-900">원</p>
       </div>
+      {isFetching && <BlurredLoadingOverlay className="h-25 w-103" />}
     </article>
   );
 };

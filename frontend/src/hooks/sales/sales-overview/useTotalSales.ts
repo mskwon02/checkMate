@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { PERIOD_PRESET_KEYS, type PeriodType } from '@/constants/shared';
 import { salesOptions } from '@/services/sales';
@@ -19,7 +19,7 @@ export const useTotalSales = ({
 }: UseTotalSalesProps) => {
   const totalSalesCardCode = getTotalSalesCardCode(periodType);
 
-  const { data } = useSuspenseQuery(
+  const { data, isLoading, isFetching } = useQuery(
     salesOptions.totalSales<GetTotalSalesResponseDto>({
       analysisCardCode: totalSalesCardCode,
       customPeriod: !periodType,
@@ -27,8 +27,19 @@ export const useTotalSales = ({
       to: formatDateForDto(endDate),
     }),
   );
+  if (!data) {
+    // 캐싱된 데이터도 없다면 기본 값으로 렌더링
+    return {
+      isLoading,
+      isFetching,
+      grossAmount: 0,
+      orderCount: 0,
+    };
+  }
   const { grossAmount, orderCount } = data;
   return {
+    isFetching,
+    isLoading,
     grossAmount,
     orderCount,
   };
