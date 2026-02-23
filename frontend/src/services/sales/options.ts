@@ -1,4 +1,8 @@
-import { type QueryKey, queryOptions } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  type QueryKey,
+  queryOptions,
+} from '@tanstack/react-query';
 
 import { getAnalysisDetail } from '@/services/analysis';
 import { salesKeys } from '@/services/sales/keys';
@@ -10,6 +14,7 @@ const createSalesDetailQueryOption =
     queryOptions({
       queryKey: key(query),
       queryFn: () => getAnalysisDetail<T>(query),
+      placeholderData: keepPreviousData,
     });
 
 export const salesOptions = {
