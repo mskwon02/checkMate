@@ -6,11 +6,12 @@ import { SalesComparison } from './shared';
 export const AverageRevenuePerOrder = () => {
   const { periodType, startDate, endDate } = usePeriodTypeContext();
 
-  const { averageOrderAmount, differenceAmount } = useAveragePrice({
-    periodType,
-    startDate,
-    endDate,
-  });
+  const { isLoading, isFetching, averageOrderAmount, differenceAmount } =
+    useAveragePrice({
+      periodType,
+      startDate,
+      endDate,
+    });
 
   return (
     <SalesComparison
@@ -18,6 +19,8 @@ export const AverageRevenuePerOrder = () => {
       unit="원"
       differenceAmount={differenceAmount}
       currentValue={averageOrderAmount}
+      isLoading={isLoading}
+      isFetching={isFetching}
     />
   );
 };

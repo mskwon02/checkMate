@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { PERIOD_PRESET_KEYS, type PeriodType } from '@/constants/shared';
 import { salesOptions } from '@/services/sales';
@@ -16,13 +16,10 @@ export const useAveragePrice = ({
   periodType,
   startDate,
   endDate,
-}: UseAveragePriceProps): Omit<
-  GetAveragePriceResponseDto,
-  'hasPreviousData'
-> => {
+}: UseAveragePriceProps) => {
   const averagePriceCardCode = getAveragePriceCardCode(periodType);
 
-  const { data } = useSuspenseQuery(
+  const { isLoading, isFetching, data } = useQuery(
     salesOptions.averagePrice<GetAveragePriceResponseDto>({
       analysisCardCode: averagePriceCardCode,
       customPeriod: !periodType,
@@ -30,9 +27,19 @@ export const useAveragePrice = ({
       to: formatDateForDto(endDate),
     }),
   );
+  if (!data) {
+    return {
+      isLoading,
+      isFetching,
+      averageOrderAmount: 0,
+      differenceAmount: 0,
+    };
+  }
   const { averageOrderAmount, differenceAmount } = data;
 
   return {
+    isLoading,
+    isFetching,
     averageOrderAmount,
     differenceAmount,
   };
