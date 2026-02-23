@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { PERIOD_PRESET_KEYS, type PeriodType } from '@/constants/shared';
 import { salesOptions } from '@/services/sales';
@@ -20,7 +20,7 @@ export const useDiscountAndCancellation = ({
   const discountAndCancellationCardCode =
     getDiscountAndCancellationCardCode(periodType);
 
-  const { data } = useSuspenseQuery(
+  const { data, isLoading, isFetching } = useQuery(
     salesOptions.discountAndCancellation<GetDiscountAndCancellationResponseDto>(
       {
         analysisCardCode: discountAndCancellationCardCode,
@@ -30,8 +30,20 @@ export const useDiscountAndCancellation = ({
       },
     ),
   );
+  if (!data) {
+    return {
+      isLoading,
+      isFetching,
+      discountAmount: 0,
+      canceledAmount: 0,
+      discountCount: 0,
+      cancelCount: 0,
+    };
+  }
   const { discountAmount, canceledAmount, discountCount, cancelCount } = data;
   return {
+    isLoading,
+    isFetching,
     discountAmount,
     canceledAmount,
     discountCount,
