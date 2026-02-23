@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { PERIOD_PRESET_KEYS, type PeriodType } from '@/constants/shared';
 import { salesOptions } from '@/services/sales';
@@ -16,13 +16,10 @@ export const useRealSales = ({
   periodType,
   startDate,
   endDate,
-}: UseRealSalesProps): Omit<
-  GetRealSalesResponseDto,
-  'hasPreviousData' | 'changeRate'
-> => {
+}: UseRealSalesProps) => {
   const realSalesCardCode = getRealSalesCardCode(periodType);
 
-  const { data } = useSuspenseQuery(
+  const { data, isLoading, isFetching } = useQuery(
     salesOptions.realSales<GetRealSalesResponseDto>({
       analysisCardCode: realSalesCardCode,
       customPeriod: !periodType,
@@ -30,9 +27,19 @@ export const useRealSales = ({
       to: formatDateForDto(endDate),
     }),
   );
+  if (!data) {
+    return {
+      isLoading,
+      isFetching,
+      netAmount: 0,
+      differenceAmount: 0,
+    };
+  }
   const { netAmount, differenceAmount } = data;
 
   return {
+    isLoading,
+    isFetching,
     netAmount,
     differenceAmount,
   };

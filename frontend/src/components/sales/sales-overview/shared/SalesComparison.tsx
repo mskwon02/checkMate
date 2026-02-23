@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 
-import { DefaultCardWrapper } from '@/components/shared';
+import {
+  BlurredLoadingOverlay,
+  DefaultCardWrapper,
+  LoadingFallback,
+} from '@/components/shared';
 import { getPeriodComparisonMessage } from '@/utils/sales';
 import { cn, formatNumber } from '@/utils/shared';
 
@@ -11,12 +15,16 @@ interface SalesComparisonProps {
   unit: string;
   differenceAmount: number;
   currentValue: number;
+  isLoading: boolean;
+  isFetching: boolean;
 }
 export const SalesComparison = ({
   title,
   unit,
   differenceAmount,
   currentValue,
+  isLoading,
+  isFetching,
 }: SalesComparisonProps) => {
   const { periodType } = usePeriodTypeContext();
 
@@ -27,6 +35,9 @@ export const SalesComparison = ({
         : '비교할 기준이 없어요.',
     [periodType],
   );
+  if (isLoading) {
+    return <LoadingFallback className="h-57 w-85" />;
+  }
 
   return (
     <DefaultCardWrapper title={title} className="h-57">
@@ -51,6 +62,7 @@ export const SalesComparison = ({
         {formatNumber(differenceAmount)}
         {unit}
       </p>
+      {isFetching && <BlurredLoadingOverlay className="h-57 w-85" />}
     </DefaultCardWrapper>
   );
 };
