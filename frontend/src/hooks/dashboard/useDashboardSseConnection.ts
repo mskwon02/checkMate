@@ -12,7 +12,7 @@ import {
   isMonthlySalesTrendMetricCardCode,
   isOrderChannelMetricCardCode,
   isOrderCountMetricCardCode,
-  isPaymentMethodMetricCardCode,
+  isPayMethodMetricCardCode,
   isPeakTimeMetricCardCode,
   isPopularMenuCombinationMetricCardCode,
   isRealSalesMetricCardCode,
@@ -22,6 +22,7 @@ import {
   isWeeklySalesTrendMetricCardCode,
   type MetricCardCode,
 } from '@/constants/dashboard';
+import { dashboardOptions } from '@/services/dashboard';
 import { dashboardKeys } from '@/services/dashboard/keys';
 import { sseClient } from '@/services/shared';
 import type {
@@ -41,6 +42,7 @@ import type {
 import type { EventSourceMessage } from '@/types/shared';
 
 import { useDashboardTabsContext } from './useDashboardTabsContext';
+import { usePostCardSubscription } from './usePostCardSubscription';
 
 export const useDashboardSseConnection = () => {
   const { showBoundary } = useErrorBoundary();
@@ -50,6 +52,8 @@ export const useDashboardSseConnection = () => {
 
   const retryCountRef = useRef(0);
   const currentDashboardIdRef = useRef(currentDashboardId);
+
+  const { subscribeDashboardCardList } = usePostCardSubscription();
 
   const getCardDetailQueryKey = useCallback((cardCode: MetricCardCode) => {
     return dashboardKeys.cardDetail(currentDashboardIdRef.current, {
@@ -231,6 +235,19 @@ export const useDashboardSseConnection = () => {
     (message: EventSourceMessage) => {
       if (message.event === 'connect') {
         retryCountRef.current = 0;
+        void queryClient
+          .ensureQueryData(
+            dashboardOptions.cardList(currentDashboardIdRef.current),
+          )
+          .then((response) => {
+            const topics = response.map((card) => card.cardCode);
+            subscribeDashboardCardList({
+              topics,
+            });
+          })
+          .catch((error) => {
+            showBoundary(error);
+          });
       }
 
       if (isMetricCardCode(message.event)) {
@@ -245,7 +262,7 @@ export const useDashboardSseConnection = () => {
             isIngredientConsumptionRankMetricCardCode(message.event) ||
             isSalesTypeMetricCardCode(message.event) ||
             isOrderChannelMetricCardCode(message.event) ||
-            isPaymentMethodMetricCardCode(message.event)
+            isPayMethodMetricCardCode(message.event)
           ) {
             queryClient.setQueryData(
               getCardDetailQueryKey(message.event),
@@ -308,10 +325,11 @@ export const useDashboardSseConnection = () => {
       updateSalesTrendData,
       updatePopularMenuCombinationData,
       showBoundary,
+      subscribeDashboardCardList,
     ],
   );
 
-  const handleSseError = useCallback(() => {
+  const handleRetryInterval = useCallback(() => {
     retryCountRef.current++;
     // 지수 백오프
     const backoff = Math.min(
@@ -331,11 +349,11 @@ export const useDashboardSseConnection = () => {
     sseClient('/api/sse/connection', {
       signal: abortController.signal,
       onmessage: handleSseMessage,
-      onerror: handleSseError,
+      retryIntervalFn: handleRetryInterval,
     });
 
     return () => {
       abortController.abort();
     };
-  }, [handleSseMessage, handleSseError]);
+  }, [handleSseMessage, handleRetryInterval]);
 };
