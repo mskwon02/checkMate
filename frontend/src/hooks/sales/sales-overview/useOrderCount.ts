@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { PERIOD_PRESET_KEYS, type PeriodType } from '@/constants/shared';
 import { salesOptions } from '@/services/sales';
@@ -16,13 +16,10 @@ export const useOrderCount = ({
   periodType,
   startDate,
   endDate,
-}: UseOrderCountProps): Omit<
-  GetOrderCountResponseDto,
-  'hasPreviousData' | 'changeRate'
-> => {
+}: UseOrderCountProps) => {
   const orderCountCardCode = getOrderCountCardCode(periodType);
 
-  const { data } = useSuspenseQuery(
+  const { data, isLoading, isFetching } = useQuery(
     salesOptions.orderCount<GetOrderCountResponseDto>({
       analysisCardCode: orderCountCardCode,
       customPeriod: !periodType,
@@ -30,9 +27,19 @@ export const useOrderCount = ({
       to: formatDateForDto(endDate),
     }),
   );
+  if (!data) {
+    return {
+      isLoading,
+      isFetching,
+      orderCount: 0,
+      differenceOrderCount: 0,
+    };
+  }
 
   const { orderCount, differenceOrderCount } = data;
   return {
+    isLoading,
+    isFetching,
     orderCount,
     differenceOrderCount,
   };

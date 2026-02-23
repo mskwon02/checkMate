@@ -6,11 +6,12 @@ import { SalesComparison } from './shared';
 export const OrderCount = () => {
   const { periodType, startDate, endDate } = usePeriodTypeContext();
 
-  const { orderCount, differenceOrderCount } = useOrderCount({
-    periodType,
-    startDate,
-    endDate,
-  });
+  const { orderCount, differenceOrderCount, isLoading, isFetching } =
+    useOrderCount({
+      periodType,
+      startDate,
+      endDate,
+    });
 
   return (
     <SalesComparison
@@ -18,6 +19,8 @@ export const OrderCount = () => {
       unit="건"
       differenceAmount={differenceOrderCount}
       currentValue={orderCount}
+      isLoading={isLoading}
+      isFetching={isFetching}
     />
   );
 };
