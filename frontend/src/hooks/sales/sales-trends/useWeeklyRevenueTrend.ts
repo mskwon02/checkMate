@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { SALES_METRIC, SALES_TREND_DETAIL } from '@/constants/sales';
 import {
@@ -28,8 +28,11 @@ export const useWeeklyRevenueTrend = ({
 }: UseWeeklyRevenueTrendProps) => {
   const { MAIN_Y_UNIT, SUB_Y_UNIT, X_UNIT, CHART_COLOR } = SALES_TREND_DETAIL;
   const weeklyRevenueTrendCardCode = getWeeklyRevenueTrendCardCode(periodType);
+  const weeklyRevenueTrendLabel =
+    SALES_METRIC.SALES_TREND.WEEKLY_SALES_TREND.label;
 
-  const { data } = useSuspenseQuery({
+  const { data, isLoading, isFetching } = useQuery({
+    placeholderData: keepPreviousData,
     ...salesOptions.weeklyRevenueTrend<GetSalesTrendResponseDto>({
       analysisCardCode: weeklyRevenueTrendCardCode,
       customPeriod: !periodType,
@@ -37,6 +40,23 @@ export const useWeeklyRevenueTrend = ({
       to: formatDateForDto(endDate),
     }),
   });
+
+  if (!data) {
+    return {
+      isLoading,
+      isFetching,
+      weeklyRevenueTrendData: {
+        data: {
+          mainX: [],
+          mainY: [],
+          subX: [],
+          subY: [],
+        },
+        color: CHART_COLOR,
+      },
+      weeklyRevenueTrendLabel,
+    };
+  }
 
   const weeklyRevenueTrendData = {
     data: {
@@ -54,9 +74,6 @@ export const useWeeklyRevenueTrend = ({
     },
     color: CHART_COLOR,
   };
-
-  const weeklyRevenueTrendLabel =
-    SALES_METRIC.SALES_TREND.WEEKLY_SALES_TREND.label;
 
   const weeklyRevenueTrendTooltipContent = (
     mainY: string,

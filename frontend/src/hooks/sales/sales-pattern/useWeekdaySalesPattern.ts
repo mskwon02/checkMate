@@ -1,6 +1,4 @@
-import { useMemo } from 'react';
-
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { SALES_PATTERN_DETAIL } from '@/constants/sales';
 import { PERIOD_PRESET_KEYS, type PeriodType } from '@/constants/shared';
@@ -30,45 +28,59 @@ export const useWeekdaySalesPattern = ({
   const weekdaySalesPatternCardCode =
     getWeekdaySalesPatternCardCode(periodType);
 
-  const { data } = useSuspenseQuery(
-    salesOptions.weekdaySalesPattern<GetDetailSalesByDayResponseDto>({
+  const { data, isLoading, error, isFetching } = useQuery({
+    ...salesOptions.weekdaySalesPattern<GetDetailSalesByDayResponseDto>({
       analysisCardCode: weekdaySalesPatternCardCode,
       customPeriod: !periodType,
       from: formatDateForDto(startDate),
       to: formatDateForDto(endDate),
     }),
-  );
+    placeholderData: keepPreviousData,
+  });
+  if (!data) {
+    return {
+      weekdaySalesPatternBarData: {
+        data: {
+          mainX: [],
+          mainY: [],
+        },
+        color: PRIMARY_COLOR,
+      },
+      weekdaySalesPatternLabelData: {
+        data: {
+          mainX: [],
+          mainY: [],
+        },
+        color: SECONDARY_COLOR,
+      },
+      weekdaySalesPatternTooltipContent: (mainY: string, mainYUnit: string) =>
+        `${formatPriceWithComma(Number(mainY)).split('.')[0]}${mainYUnit}`,
+      isLoading,
+      isFetching,
+      error,
+    };
+  }
 
   // 바그래프에 해당하는 데이터(매출액)
-  const weekdaySalesPatternBarData = useMemo(
-    () => ({
-      data: {
-        mainX: createChartData(data.items, (item) => item.day, X_UNIT),
-        mainY: createChartData(
-          data.items,
-          (item) => item.avgNetAmount,
-          MAIN_Y_UNIT,
-        ),
-      },
-      color: PRIMARY_COLOR,
-    }),
-    [data.items, X_UNIT, MAIN_Y_UNIT, PRIMARY_COLOR],
-  );
+  const weekdaySalesPatternBarData = {
+    data: {
+      mainX: createChartData(data.items, (item) => item.day, X_UNIT),
+      mainY: createChartData(
+        data.items,
+        (item) => item.avgNetAmount,
+        MAIN_Y_UNIT,
+      ),
+    },
+    color: PRIMARY_COLOR,
+  };
   // 서브 레이블에 해당하는 데이터(주문 건수)
-  const weekdaySalesPatternLabelData = useMemo(
-    () => ({
-      data: {
-        mainX: createChartData(data.items, (item) => item.day, X_UNIT),
-        mainY: createChartData(
-          data.items,
-          (item) => item.orderCount,
-          SUB_Y_UNIT,
-        ),
-      },
-      color: SECONDARY_COLOR,
-    }),
-    [data.items, SUB_Y_UNIT, SECONDARY_COLOR, X_UNIT],
-  );
+  const weekdaySalesPatternLabelData = {
+    data: {
+      mainX: createChartData(data.items, (item) => item.day, X_UNIT),
+      mainY: createChartData(data.items, (item) => item.orderCount, SUB_Y_UNIT),
+    },
+    color: SECONDARY_COLOR,
+  };
 
   // 툴팁에 상세 가격 화폐 단위로 보여주기 위한 함수
   const weekdaySalesPatternTooltipContent = (

@@ -28,12 +28,16 @@ export const WeekdaySalesPattern = () => {
   const {
     weekdaySalesPatternBarData,
     weekdaySalesPatternLabelData,
+    isLoading,
     weekdaySalesPatternTooltipContent,
   } = useWeekdaySalesPattern({
     periodType,
     startDate,
     endDate,
   });
+  if (isLoading) {
+    return <div></div>;
+  }
 
   return (
     <DefaultCardWrapper

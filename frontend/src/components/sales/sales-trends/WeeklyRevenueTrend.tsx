@@ -3,6 +3,7 @@ import {
   DefaultCardWrapper,
   PeriodSelect,
 } from '@/components/shared';
+import { LoadingFallback } from '@/components/shared/fetch-boundary/LoadingFallback';
 import { SALES_TREND_DETAIL } from '@/constants/sales';
 import { DATE_RANGE_PICKER_TYPE, PERIOD_PRESET_KEYS } from '@/constants/shared';
 import { useWeeklyRevenueTrend } from '@/hooks/sales';
@@ -20,6 +21,8 @@ export const WeeklyRevenueTrend = () => {
     setEndDate,
   } = useWeeklyRevenueTrendPeriodType();
   const {
+    isLoading,
+    isFetching,
     weeklyRevenueTrendData,
     weeklyRevenueTrendLabel,
     weeklyRevenueTrendTooltipContent,
@@ -28,6 +31,13 @@ export const WeeklyRevenueTrend = () => {
     startDate,
     endDate,
   });
+  if (isLoading) {
+    return (
+      <div className="h-57 w-full">
+        <LoadingFallback />
+      </div>
+    );
+  }
 
   const { CHART_WIDTH, CHART_HEIGHT, CHART_Y_GUIDE_LINE_COUNT } =
     SALES_TREND_DETAIL;
@@ -64,6 +74,11 @@ export const WeeklyRevenueTrend = () => {
           chartDescription="매출이 늘고 있는지, 줄고 있는지 흐름으로 살펴봐요."
         />
       </div>
+      {isFetching && (
+        <div className="rounded-500 absolute inset-0 z-10 flex items-center justify-center bg-white/40 backdrop-blur-[1px]">
+          <span className="text-grey-700 text-sm">업데이트 중...</span>
+        </div>
+      )}
     </DefaultCardWrapper>
   );
 };
