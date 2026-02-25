@@ -15,7 +15,7 @@ export const dailyReportOptions = {
     queryOptions({
       queryKey: dailyReportKeys.content(date),
       queryFn: () => getDailyReportContent({ date }),
-      ...QUERY_CACHE.IMMUTABLE, // 데일리 리포트는 내용이 변하지 않음
+      ...QUERY_CACHE.MUTABLE, // 데일리 리포트는 내용이 변하지 않음. 단 데일리 리포트 발행 되었을 땐 명시적으로 invalidate 해줘야함
     }),
   calendar: (date: Date) =>
     queryOptions({
@@ -47,3 +47,13 @@ export const notificationOptions = {
     staleTime: 20 * 60 * 1000, // 20분
   }),
 };
+
+// const isDateToday = (date: string) => {
+//   const today = new Date();
+//   const targetDate = new Date(date);
+//   return (
+//     today.getFullYear() === targetDate.getFullYear() &&
+//     today.getMonth() === targetDate.getMonth() &&
+//     today.getDate() === targetDate.getDate()
+//   );
+// };
